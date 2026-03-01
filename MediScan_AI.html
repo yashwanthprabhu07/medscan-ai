@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediScan AI | Premium Medical Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #00e5ff;
+    --secondary: #b300ff;
+    --dark: #050510;
+    --card-bg: rgba(20, 20, 35, 0.4);
+    --text: #e2e8f0;
+    --text-muted: #94a3b8;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--dark);
+    color: var(--text);
+    font-family: 'Outfit', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+  
+  /* Animated Blurs */
+  .blob {
+    position: absolute;
+    filter: blur(100px);
+    z-index: -1;
+    opacity: 0.3;
+    animation: drift 10s infinite alternate;
+  }
+  .blob-1 { width: 400px; height: 400px; background: var(--primary); top: -100px; left: -100px; border-radius: 50%; }
+  .blob-2 { width: 500px; height: 500px; background: var(--secondary); bottom: -100px; right: -100px; border-radius: 50%; animation-delay: -5s; }
+  
+  @keyframes drift {
+    100% { transform: translate(50px, 50px); }
+  }
+
+  .wrap { max-width: 900px; margin: 0 auto; padding: 20px; z-index: 1; position: relative; }
+
+  header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 24px 0; border-bottom: 1px solid rgba(255,255,255,0.05);
+    flex-wrap: wrap; gap: 16px;
+  }
+  .logo { display: flex; align-items: center; gap: 12px; }
+  .logo-icon { 
+    width: 48px; height: 48px;  
+    background: linear-gradient(135deg, var(--primary), var(--secondary)); 
+    border-radius: 14px; display:flex; align-items:center; justify-content:center; 
+    font-size:24px; box-shadow: 0 0 20px rgba(0, 229, 255, 0.3);
+  }
+  .logo-name { font-size:1.8rem; font-weight:900; letter-spacing: -0.5px; }
+  .logo-name span { background: linear-gradient(135deg, var(--primary), #0099ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+  .api-key-container {
+    display: flex; gap: 10px; align-items: center;
+    background: rgba(255,255,255,0.03); padding: 8px 12px; border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .api-key-input {
+    background: transparent; border: none;
+    color: white; font-family: 'Outfit', sans-serif; font-size: 0.9rem;
+    outline: none; width: 200px;
+  }
+  .api-key-input::placeholder { color: var(--text-muted); }
+  .api-icon { font-size: 1.1rem; }
+
+  .hero { text-align:center; padding: 70px 0 50px; }
+  .hero-tag { 
+    display: inline-block; padding: 8px 16px; border-radius: 30px;
+    background: rgba(0, 229, 255, 0.1); border: 1px solid rgba(0, 229, 255, 0.2);
+    color: var(--primary); font-size: 0.85rem; font-weight: 600; letter-spacing: 2px;
+    text-transform: uppercase; margin-bottom: 24px; box-shadow: 0 0 15px rgba(0,229,255,0.1);
+  }
+  .hero h1 { font-size: clamp(2.5rem, 6vw, 4.5rem); font-weight: 900; line-height: 1.1; margin-bottom: 20px; text-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+  .hero h1 em { font-style: normal; background: linear-gradient(135deg, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .hero p { color: var(--text-muted); font-size: 1.15rem; line-height: 1.7; max-width: 540px; margin: 0 auto; }
+
+  .glass-panel {
+    background: var(--card-bg);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 24px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+  }
+
+  /* UPLOAD BOX */
+  .upload-box {
+    padding: 60px 24px; text-align: center; margin: 10px 0 40px;
+    border: 2px dashed rgba(255,255,255,0.15); transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer; position: relative; overflow: hidden;
+  }
+  .upload-box:hover, .upload-box.drag-over {
+    border-color: var(--primary);
+    background: rgba(0, 229, 255, 0.04);
+    transform: translateY(-4px); box-shadow: 0 15px 30px rgba(0,229,255,0.1);
+  }
+  .upload-box .icon { font-size: 64px; margin-bottom: 20px; display: inline-block; transition: 0.4s; filter: drop-shadow(0 10px 10px rgba(0,0,0,0.3)); }
+  .upload-box:hover .icon { transform: scale(1.1) rotate(-5deg); filter: drop-shadow(0 15px 15px rgba(0,229,255,0.4)); }
+  .upload-box h3 { font-size: 1.6rem; margin-bottom: 10px; font-weight: 700; }
+  .upload-box .sub { color: var(--text-muted); font-size: 1rem; margin-bottom: 30px; }
+
+  .pick-btn { position: relative; display: inline-block; cursor: pointer; margin-bottom: 24px; }
+  .pick-btn input[type="file"] { position: absolute; top:0; left:0; width:100%; height:100%; opacity:0; cursor:pointer; z-index:5; }
+  .pick-label {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: linear-gradient(135deg, var(--primary), #0099ff);
+    color: #000; font-weight: 700; font-size: 1.05rem;
+    padding: 16px 40px; border-radius: 100px; pointer-events: none;
+    box-shadow: 0 10px 20px rgba(0, 229, 255, 0.25); transition: 0.3s;
+  }
+  .pick-btn:hover .pick-label { box-shadow: 0 15px 30px rgba(0, 229, 255, 0.4); transform: scale(1.02); }
+
+  /* PREVIEW */
+  .preview-area {
+    display: none; padding: 24px; margin-bottom: 40px;
+    align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+  }
+  .preview-area.show { display: flex; animation: slideUp 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+  
+  .p-left { display: flex; align-items: center; gap: 20px; }
+  .p-thumb {
+    width: 80px; height: 80px; border-radius: 16px;
+    border: 1px solid rgba(255,255,255,0.1); flex-shrink: 0;
+    background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center;
+    font-size: 32px; overflow: hidden; box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+  }
+  .p-thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .p-info .name { font-weight: 700; font-size: 1.1rem; margin-bottom: 6px; word-break: break-all; }
+  .p-info .meta { color: var(--text-muted); font-size: 0.9rem; font-weight: 500; font-family: monospace; }
+  .btn-go {
+    background: linear-gradient(135deg, var(--secondary), #ff007f);
+    color: #fff; font-weight: 700; font-size: 1.05rem;
+    padding: 16px 36px; border: none; border-radius: 100px;
+    cursor: pointer; white-space: nowrap; transition: 0.3s;
+    box-shadow: 0 10px 25px rgba(179, 0, 255, 0.35);
+  }
+  .btn-go:hover:not(:disabled) { transform: translateY(-3px) scale(1.02); box-shadow: 0 15px 35px rgba(179, 0, 255, 0.5); }
+  .btn-go:disabled { opacity: 0.6; cursor: not-allowed; transform: none; box-shadow: none; background: #333; color: #888; }
+
+  /* RESULTS */
+  .results { display: none; margin-bottom: 40px; overflow: hidden; }
+  .results.show { display: block; animation: slideUp 0.6s ease; }
+  .r-head { border-bottom: 1px solid rgba(255,255,255,0.05); padding: 24px 30px; display: flex; align-items: center; justify-content: space-between; background: rgba(0,0,0,0.2); }
+  .r-head h3 { font-size: 1.3rem; display: flex; align-items: center; gap: 12px; font-weight: 700; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--primary); animation: pulse 2s infinite; flex-shrink: 0; box-shadow: 0 0 15px var(--primary); }
+  @keyframes pulse { 0%,100%{opacity:1; transform:scale(1);} 50%{opacity:0.4; transform:scale(0.8);} }
+  .r-body { padding: 36px; }
+
+  .loading { text-align: center; padding: 60px 0; }
+  .spinner {
+    width: 64px; height: 64px; border: 4px solid rgba(255,255,255,0.05);
+    border-top-color: var(--primary); border-radius: 50%;
+    animation: spin 1s cubic-bezier(0.6, 0.2, 0.4, 0.8) infinite; margin: 0 auto 24px;
+    box-shadow: 0 0 30px rgba(0,229,255,0.2);
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading h4 { font-size: 1.3rem; margin-bottom: 10px; font-weight: 600; }
+  .loading p { color: var(--text-muted); font-size: 0.95rem; }
+
+  .output { display: none; }
+  .output.show { display: block; animation: slideUp 0.6s ease; }
+  .out-text { font-size: 1.05rem; line-height: 1.8; color: #e2e8f0; }
+  .out-text h2 { color: #fff; font-size: 1.6rem; margin: 36px 0 16px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 12px; font-weight: 700; }
+  .out-text h2:first-child { margin-top: 0; }
+  .out-text h3 { color: var(--primary); font-size: 1.2rem; margin: 24px 0 12px; font-weight: 600; }
+  .out-text p { margin-bottom: 16px; }
+  .out-text ul { margin: 12px 0 24px 24px; }
+  .out-text li { margin-bottom: 10px; padding-left: 8px; }
+  .out-text li::marker { color: var(--primary); }
+  .out-text strong { color: var(--primary); font-weight: 600; }
+
+  .disc { margin-top: 40px; padding: 20px 24px; background: rgba(255, 0, 128, 0.08); border: 1px solid rgba(255, 0, 128, 0.2); border-radius: 16px; font-size: 0.95rem; color: #f8a5c2; display: flex; gap: 16px; align-items: flex-start; line-height: 1.6; }
+  .disc span { font-size: 1.4rem; }
+  
+  .btn-reset { margin-top: 32px; background: rgba(255,255,255,0.05); color: #fff; font-size: 1rem; font-weight: 600; padding: 14px 28px; border: 1px solid rgba(255,255,255,0.1); border-radius: 100px; cursor: pointer; transition: 0.3s; display: inline-flex; align-items: center; gap: 8px; }
+  .btn-reset:hover { background: rgba(255,255,255,0.1); transform: translateY(-2px); box-shadow: 0 10px 20px rgba(0,0,0,0.2); }
+
+  .err-box { display: none; text-align: center; padding: 50px 20px; }
+  .err-box.show { display: block; }
+  .err-box .err-icon { font-size: 48px; margin-bottom: 16px; }
+  .err-box h4 { color: #ff0055; font-size: 1.5rem; margin-bottom: 12px; font-weight: 700; }
+  .err-box p { color: var(--text-muted); font-size: 1.05rem; }
+
+  .how { margin: 80px 0; }
+  .how h2 { text-align: center; font-size: 2.2rem; margin-bottom: 40px; font-weight: 700; }
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; }
+  .step { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); border-radius: 24px; padding: 36px 24px; text-align: center; transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+  .step:hover { background: rgba(0,229,255,0.05); transform: translateY(-10px); border-color: rgba(0, 229, 255, 0.3); box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
+  .step .i { font-size: 42px; margin-bottom: 20px; display: inline-block; }
+  .step h4 { font-size: 1.2rem; margin-bottom: 12px; font-weight: 600; }
+  .step p { color: var(--text-muted); font-size: 0.95rem; line-height: 1.6; }
+
+  footer { border-top: 1px solid rgba(255,255,255,0.05); padding: 40px 0; text-align: center; color: var(--text-muted); font-size: 0.95rem; margin-top: 60px; }
+</style>
+</head>
+<body>
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+
+  <div class="wrap">
+    <header>
+      <div class="logo">
+        <div class="logo-icon">🧬</div>
+        <div class="logo-name">Medi<span>Scan</span> AI</div>
+      </div>
+      <div class="api-key-container">
+        <span class="api-icon">🔑</span>
+        <input type="password" id="apiKey" class="api-key-input" value="AIzaSyAqfbxqayvVKYpg4r_yo0JAKcxujrsVXm" placeholder="Enter Gemini API Key">
+      </div>
+    </header>
+
+    <div class="hero">
+      <div class="hero-tag">Intelligent Diagnostics</div>
+      <h1>Demystify Your<br><em>Medical Reports</em></h1>
+      <p>Upload your complex medical scans, blood work, or pathology reports and get instant, clear explanations powered by cutting-edge AI.</p>
+    </div>
+
+    <!-- UPLOAD BOX -->
+    <div class="upload-box glass-panel" id="uploadBox">
+      <div class="icon">📤</div>
+      <h3>Drag & Drop Your Report</h3>
+      <p class="sub">Supports Images (MRI, X-Ray, Scans) up to 5MB</p>
+
+      <div class="pick-btn">
+        <input type="file" id="fileInput" accept="image/png,image/jpeg,image/jpg,image/webp,image/gif">
+        <div class="pick-label">📂 Browse Files</div>
+      </div>
+    </div>
+
+    <!-- PREVIEW -->
+    <div class="preview-area glass-panel" id="previewArea">
+      <div class="p-left">
+        <div class="p-thumb" id="pThumb">📄</div>
+        <div class="p-info">
+          <div class="name" id="pName">—</div>
+          <div class="meta" id="pMeta">—</div>
+        </div>
+      </div>
+      <button class="btn-go" id="btnGo" onclick="analyze()">✨ Analyze Report</button>
+    </div>
+
+    <!-- RESULTS -->
+    <div class="results glass-panel" id="resultsBox">
+      <div class="r-head">
+        <h3><div class="dot"></div> Analysis Results</h3>
+        <span style="font-family:monospace; color:var(--text-muted); font-size:0.9rem" id="timeLabel"></span>
+      </div>
+      <div class="r-body">
+        
+        <div class="loading" id="loadDiv">
+          <div class="spinner"></div>
+          <h4>Decoding Medical Data</h4>
+          <p>This process typically takes 10–20 seconds...</p>
+        </div>
+
+        <div class="output" id="outDiv">
+          <div class="out-text" id="outText"></div>
+          <div class="disc">
+            <span>⚠️</span>
+            <div>
+              <strong>Medical Disclaimer:</strong> This AI-generated report is for preliminary informational purposes only and does not constitute professional medical advice. Always consult a certified healthcare provider regarding any health conditions or diagnostic results.
+            </div>
+          </div>
+          <button class="btn-reset" onclick="resetAll()">↩ New Analysis</button>
+        </div>
+
+        <div class="err-box" id="errDiv">
+          <div class="err-icon">🛑</div>
+          <h4>Analysis Failed</h4>
+          <p id="errMsg">Something went wrong checking the report.</p>
+          <button class="btn-reset" onclick="resetAll()" style="margin-top:24px;">↩ Try Again</button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- HOW IT WORKS -->
+    <div class="how" id="howDiv">
+      <h2>How It Works</h2>
+      <div class="steps">
+        <div class="step"><div class="i">📑</div><h4>Upload Document</h4><p>Securely upload any standard medical test, scan, or pathology image.</p></div>
+        <div class="step"><div class="i">🧠</div><h4>AI Processing</h4><p>Google's latest Gemini AI dissects complex medical terminology.</p></div>
+        <div class="step"><div class="i">📊</div><h4>Pattern Recognition</h4><p>Detects abnormalities and flags critical markers across multiple data points.</p></div>
+        <div class="step"><div class="i">💡</div><h4>Clear Insights</h4><p>Receive a plain-language explanation of what your results actually mean.</p></div>
+      </div>
+    </div>
+
+    <footer>
+      © 2026 MediScan AI &nbsp;·&nbsp; Powered by Google Gemini &nbsp;·&nbsp; Designed for the Future
+    </footer>
+  </div>
+
+<script>
+  let fileB64 = null;
+  let fileMime = null;
+
+  const fileInput = document.getElementById('fileInput');
+  const uploadBox = document.getElementById('uploadBox');
+
+  // Load File
+  fileInput.addEventListener('change', function() {
+    if (this.files && this.files[0]) loadFile(this.files[0]);
+  });
+  uploadBox.addEventListener('dragover', e => { e.preventDefault(); uploadBox.classList.add('drag-over'); });
+  uploadBox.addEventListener('dragleave', () => uploadBox.classList.remove('drag-over'));
+  uploadBox.addEventListener('drop', e => {
+    e.preventDefault(); uploadBox.classList.remove('drag-over');
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0]);
+  });
+
+  function loadFile(file) {
+    fileMime = file.type || 'image/jpeg';
+    document.getElementById('pName').textContent = file.name;
+    document.getElementById('pMeta').textContent = (fileMime.split('/')[1] || 'FILE').toUpperCase() + ' · ' + (file.size / 1024 / 1024).toFixed(2) + ' MB';
+
+    const thumb = document.getElementById('pThumb');
+    if (fileMime.startsWith('image/')) {
+      thumb.innerHTML = '<img src="' + URL.createObjectURL(file) + '" alt="preview">';
+    } else {
+      thumb.innerHTML = '📄';
+    }
+
+    const reader = new FileReader();
+    reader.onload = e => { fileB64 = e.target.result.split(',')[1]; };
+    reader.readAsDataURL(file);
+
+    uploadBox.style.display = 'none';
+    document.getElementById('howDiv').style.display = 'none';
+    document.getElementById('previewArea').classList.add('show');
+    document.getElementById('resultsBox').classList.remove('show');
+  }
+
+  async function analyze() {
+    const apiKey = document.getElementById('apiKey').value.trim();
+    if (!apiKey) {
+      alert("Please enter your Gemini API Key at the top right.");
+      document.getElementById('apiKey').focus();
+      return;
+    }
+    if (!fileB64) {
+      alert("File is still loading. Please wait a moment.");
+      return;
+    }
+
+    const btn = document.getElementById('btnGo');
+    btn.disabled = true;
+    btn.textContent = '⏳ Analyzing...';
+
+    const resultsBox = document.getElementById('resultsBox');
+    resultsBox.classList.add('show');
+    document.getElementById('loadDiv').style.display = 'block';
+    document.getElementById('outDiv').classList.remove('show');
+    document.getElementById('errDiv').classList.remove('show');
+
+    resultsBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    const t0 = Date.now();
+
+    try {
+      const mediaType = fileMime.startsWith('image/') ? fileMime : 'image/jpeg';
+      
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-pro-latest:generateContent?key=${apiKey}`, {
+        method: 'POST',
+        headers: { 
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          contents: [{
+            parts: [
+              { text: `Analyze this medical report deeply. Output markdown with the following sections clearly labeled:\n\n## 📊 Overview\n## 🔴 Critical Findings\n## 🟡 Moderate Concerns\n## 🟢 Normal Results\n## 🏥 Possible Conditions\n## 💊 Recommendations\n\nExplain medical terms simply so a patient can understand them.` },
+              { inlineData: { mimeType: mediaType, data: fileB64 } }
+            ]
+          }]
+        })
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error?.message || 'API request failed (' + res.status + ')');
+
+      const elapsed = ((Date.now() - t0) / 1000).toFixed(1);
+      document.getElementById('timeLabel').textContent = elapsed + 's';
+
+      const mdText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      document.getElementById('outText').innerHTML = parseMarkdown(mdText);
+
+      document.getElementById('loadDiv').style.display = 'none';
+      document.getElementById('outDiv').classList.add('show');
+
+    } catch(err) {
+      console.error(err);
+      document.getElementById('loadDiv').style.display = 'none';
+      document.getElementById('errDiv').classList.add('show');
+      document.getElementById('errMsg').textContent = err.message || 'Unknown error occurred.';
+    }
+
+    btn.disabled = false;
+    btn.textContent = '✨ Analyze Report';
+  }
+
+  function parseMarkdown(text) {
+    let html = "";
+    let inList = false;
+    const lines = text.split('\n');
+    
+    for (let i = 0; i < lines.length; i++) {
+        let line = lines[i].trim();
+        line = line.replace(/\\*\\*(.*?)\\*\\*/g, '<strong>$1</strong>');
+        if (!line) {
+            if (inList) { html += '</ul>'; inList = false; }
+            continue;
+        }
+        if (line.startsWith('## ')) {
+            if (inList) { html += '</ul>'; inList = false; }
+            html += '<h2>' + line.slice(3) + '</h2>';
+        } else if (line.startsWith('### ')) {
+            if (inList) { html += '</ul>'; inList = false; }
+            html += '<h3>' + line.slice(4) + '</h3>';
+        } else if (line.startsWith('- ') || line.startsWith('* ')) {
+            if (!inList) { html += '<ul>'; inList = true; }
+            html += '<li>' + line.slice(2) + '</li>';
+        } else {
+            if (inList) { html += '</ul>'; inList = false; }
+            html += '<p>' + line + '</p>';
+        }
+    }
+    if (inList) html += '</ul>';
+    return html;
+  }
+
+  function resetAll() {
+    fileB64 = null; fileMime = null;
+    fileInput.value = '';
+    uploadBox.style.display = 'block';
+    document.getElementById('howDiv').style.display = 'block';
+    document.getElementById('previewArea').classList.remove('show');
+    document.getElementById('resultsBox').classList.remove('show');
+    document.getElementById('outDiv').classList.remove('show');
+    document.getElementById('errDiv').classList.remove('show');
+    document.getElementById('btnGo').disabled = false;
+    document.getElementById('btnGo').textContent = '✨ Analyze Report';
+  }
+</script>
+</body>
+</html>
